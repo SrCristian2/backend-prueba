@@ -17,18 +17,18 @@ export class ProductOrmEntity {
   @Column()
   description: string;
 
-  @Column('int')
+  @Column('decimal', { precision: 10, scale: 2 })
   price: number;
 
-  @Column()
+  @Column('text', { name: 'image_url' })
   imageUrl: string;
 
   @Column('int', { default: 0 })
   stock: number;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

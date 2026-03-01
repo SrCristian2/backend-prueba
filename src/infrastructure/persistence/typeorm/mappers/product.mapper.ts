@@ -23,6 +23,7 @@ export class ProductMapper {
     model.description = entity.description;
     model.price = entity.price;
     model.stock = entity.stock;
+    model.imageUrl = entity.imageUrl;
     model.createdAt = entity.createdAt;
     model.updatedAt = entity.updatedAt;
 

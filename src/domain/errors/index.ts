@@ -6,3 +6,5 @@ export * from './invalid-transaction-state.error';
 export * from './invalid-customer-email.error';
 export * from './invalid-customer-name.error';
 export * from './invalid-address.error';
+export * from './invalid-price.error';
+export * from './invalid-stock.error';

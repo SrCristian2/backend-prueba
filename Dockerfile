@@ -8,10 +8,13 @@ RUN npm ci
 
 COPY . .
 
-ENV NODE_ENV=production
-
 RUN npm run build
+
+RUN apt-get update && apt-get install -y netcat-openbsd && rm -rf /var/lib/apt/lists/*
+
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
 
 EXPOSE 3000
 
-CMD ["npm", "run", "start:dev"]
+ENTRYPOINT ["/app/entrypoint.sh"]

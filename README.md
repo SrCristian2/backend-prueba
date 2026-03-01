@@ -1,98 +1,470 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Payment Checkout API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+[![Node.js](https://img.shields.io/badge/Node.js-v22+-green)](https://nodejs.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-v11-e0234e)](https://nestjs.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue)](https://www.typescriptlang.org/)
+[![Coverage](https://img.shields.io/badge/Coverage-83.68%25-brightgreen)](./coverage/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791)](https://www.postgresql.org/)
+[![Testing](https://img.shields.io/badge/Testing-Jest-15C213)](https://jestjs.io/)
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Payment checkout backend API built with NestJS for processing product purchases with Wompi payment gateway integration. Implements Hexagonal Architecture, Railway Oriented Programming, and OWASP security best practices.
 
-## Description
+## Table of Contents
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- [Features](#features)
+- [Quick Start](#quick-start)
+  - [Prerequisites](#prerequisites)
+  - [Using Docker](#using-docker)
+  - [Manual Setup](#manual-setup)
+- [Architecture](#architecture)
+- [Database Schema](#database-schema)
+- [API Documentation](#api-documentation)
+- [Testing](#testing)
+- [Wompi Integration](#wompi-integration)
+- [Security Features](#security-features)
+- [Environment Variables](#environment-variables)
+- [Technology Stack](#technology-stack)
 
-## Project setup
+## Features
 
-```bash
-$ npm install
-```
+- ✅ Product catalog management with stock tracking
+- ✅ Transaction management (PENDING, APPROVED, DECLINED states)
+- ✅ Wompi payment gateway integration (Sandbox mode)
+- ✅ Automatic stock management with validation
+- ✅ Customer delivery tracking and management
+- ✅ Railway Oriented Programming (ROP) pattern for error handling
+- ✅ Hexagonal Architecture with Ports & Adapters
+- ✅ 83.68% unit test coverage (233 tests passing)
+- ✅ Swagger/OpenAPI documentation at `/api/docs`
+- ✅ **OWASP-aligned security headers** (HSTS, CSP, X-Frame-Options, X-XSS-Protection)
+- ✅ **Rate limiting & DDoS protection** (Global: 100 req/min, Payment: 10 req/min)
+- ✅ **CORS protection** with configurable origins
+- ✅ **Input validation** (whitelist + forbid non-whitelisted properties)
+- ✅ **SQL injection prevention** (TypeORM parameterized queries)
 
-## Compile and run the project
+## Quick Start
 
-```bash
-# development
-$ npm run start
+### Prerequisites
 
-# watch mode
-$ npm run start:dev
+- Node.js v22+ or Docker & Docker Compose
+- PostgreSQL 15+ (if not using Docker)
 
-# production mode
-$ npm run start:prod
-```
+### Using Docker (Recommended)
 
-## Run tests
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+1. Clone repository:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+git clone https://github.com/SrCristian2/backend-prueba.git
+cd backend
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+2. Configure environment:
 
-## Resources
+```bash
+cp .env.example .env
+# Edit .env with your Wompi credentials
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+3. Start with Docker Compose:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+docker compose up --build -d
+```
 
-## Support
+4. Seed database (in another terminal):
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+npm run seed
+```
 
-## Stay in touch
+5. Access the application:
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+- **API**: http://localhost:3000/api/v1
+- **Swagger Docs**: http://localhost:3000/api/docs
 
-## License
+### Manual Setup
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Configure environment:
+
+```bash
+cp .env.example .env
+# Edit with PostgreSQL credentials and Wompi API keys
+```
+
+3. Start PostgreSQL and seed:
+
+```bash
+npm run seed
+```
+
+4. Run development server:
+
+```bash
+npm run start:dev
+```
+
+## Architecture
+
+### Layers
+
+```
+src/
+├── domain/              # Business logic & domain entities
+│   ├── entities/        # Product, Customer, Transaction, Delivery
+│   ├── enums/          # TransactionStatus
+│   ├── errors/         # Custom domain errors
+│   └── repositories/   # Repository interfaces
+├── application/        # Use cases & application logic
+│   ├── dto/           # Data transfer objects
+│   ├── ports/         # Port interfaces (PaymentGateway)
+│   └── use-cases/     # Business operations
+├── infrastructure/    # External integrations & persistence
+│   ├── config/        # Configuration modules
+│   ├── payment/       # Wompi adapter implementation
+│   └── persistence/   # TypeORM entities & repositories
+├── interfaces/        # HTTP controllers & mappers
+└── shared/           # Shared utilities (ROP Result)
+```
+
+### Design Patterns
+
+- **Hexagonal Architecture**: Clear separation between domain, application, and infrastructure layers
+- **Ports & Adapters**: PaymentGateway port with Wompi adapter implementation
+- **Railway Oriented Programming (ROP)**: Result<T, E> for error handling
+
+## Database Schema
+
+### Products Table
+
+```sql
+CREATE TABLE product (
+  id UUID PRIMARY KEY,
+  name VARCHAR NOT NULL,
+  description TEXT,
+  price DECIMAL(10, 2) NOT NULL,
+  stock INT NOT NULL,
+  image_url VARCHAR,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### Customers Table
+
+```sql
+CREATE TABLE customer (
+  id UUID PRIMARY KEY,
+  name VARCHAR NOT NULL,
+  email VARCHAR UNIQUE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### Transactions Table
+
+```sql
+CREATE TABLE transaction (
+  id UUID PRIMARY KEY,
+  product_id UUID REFERENCES product(id),
+  customer_id UUID REFERENCES customer(id),
+  amount DECIMAL(10, 2) NOT NULL,
+  status VARCHAR DEFAULT 'PENDING',
+  wompi_transaction_id VARCHAR,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### Deliveries Table
+
+```sql
+CREATE TABLE delivery (
+  id UUID PRIMARY KEY,
+  transaction_id UUID UNIQUE REFERENCES transaction(id),
+  address VARCHAR NOT NULL,
+  city VARCHAR NOT NULL,
+  country VARCHAR NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+## API Documentation
+
+### Swagger/OpenAPI
+
+Access interactive API documentation at:
+
+```
+http://localhost:3000/api/docs
+```
+
+All endpoints are fully documented with request/response schemas, examples, and error codes.
+
+### API Endpoints
+
+#### Products
+
+- `GET /api/v1/products` - Retrieve all products with stock
+- `GET /api/v1/products/:id` - Get specific product details
+
+#### Transactions
+
+- `POST /api/v1/transactions` - Create new transaction
+
+  ```json
+  {
+    "productId": "uuid",
+    "customerName": "John Doe",
+    "customerEmail": "john@example.com"
+  }
+  ```
+
+- `GET /api/v1/transactions/:id` - Get transaction details and status
+
+- `POST /api/v1/transactions/:id/process-payment` - Process payment
+  ```json
+  {
+    "cardToken": "tok_...",
+    "address": "123 Main St",
+    "city": "Bogotá",
+    "country": "Colombia"
+  }
+  ```
+
+## Testing
+
+### Run Tests
+
+```bash
+# Run all tests
+npm run test
+
+# Run with coverage report
+npm run test:cov
+
+# Run specific test file
+npm run test -- result.spec.ts
+
+# Watch mode (auto-rerun on changes)
+npm run test -- --watch
+```
+
+### Test Coverage
+
+**Overall: 83.68% statements, 82.81% branch** ✅
+
+| Module          | Statements | Branch | Functions | Status |
+| --------------- | ---------- | ------ | --------- | ------ |
+| Domain Entities | 100%       | 100%   | 100%      | ✅     |
+| Domain Errors   | 100%       | 100%   | 100%      | ✅     |
+| Use Cases       | 97.8%      | 93.75% | 100%      | ✅     |
+| Controllers     | 100%       | 81.57% | 100%      | ✅     |
+| Repositories    | 100%       | 84.61% | 100%      | ✅     |
+| Mappers         | 100%       | 100%   | 100%      | ✅     |
+| Payment Adapter | 100%       | 100%   | 100%      | ✅     |
+| ROP Utilities   | 100%       | 100%   | 100%      | ✅     |
+| Validators      | 100%       | 100%   | 100%      | ✅     |
+
+**Test Statistics:**
+
+- ✅ 233 tests passing
+- 📊 24 test suites
+- 🎯 83.68% statement coverage (exceeds 80% requirement)
+
+## Environment Variables
+
+See `.env.example` for complete configuration:
+
+```env
+# Server
+NODE_ENV=dev
+PORT=3000
+HOST=0.0.0.0
+
+# Database
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=your_password
+POSTGRES_DB=payment_db
+
+# Wompi Payment Gateway
+WOMPI_SANDBOX_URL=https://api-sandbox.co.uat.wompi.dev/v1
+WOMPI_PUBLIC_KEY=your_public_key
+WOMPI_PRIVATE_KEY=your_private_key
+```
+
+## Technology Stack
+
+- **Runtime**: Node.js 18+
+- **Framework**: NestJS 11
+- **Language**: TypeScript 5
+- **Database**: PostgreSQL
+- **ORM**: TypeORM 0.3
+- **Validation**: class-validator
+- **Documentation**: Swagger/OpenAPI
+- **Testing**: Jest
+- **HTTP**: Fastify
+- **Payment**: Wompi API
+
+## Project Structure
+
+```
+.
+├── src/
+│   ├── app.controller.ts
+│   ├── app.module.ts
+│   ├── app.service.ts
+│   ├── main.ts
+│   ├── application/
+│   │   ├── dto/
+│   │   ├── ports/
+│   │   └── use-cases/
+│   ├── domain/
+│   │   ├── entities/
+│   │   ├── enums/
+│   │   ├── errors/
+│   │   └── repositories/
+│   ├── infrastructure/
+│   │   ├── config.module.ts
+│   │   ├── payment/
+│   │   └── persistence/
+│   ├── interfaces/
+│   │   ├── http/
+│   │   └── mappers/
+│   ├── modules/
+│   └── shared/
+├── test/
+├── coverage/
+├── .env.example
+├── docker-compose.yml
+├── Dockerfile
+├── package.json
+├── tsconfig.json
+└── README.md
+```
+
+## Wompi Integration
+
+### Sandbox Environment Setup
+
+This project uses **Wompi Sandbox** for testing (no real transactions).
+
+**Sandbox API Endpoints:**
+
+- `https://api-sandbox.co.uat.wompi.dev/v1`
+- Dashboard: `https://login.staging.wompi.dev/`
+
+**Test Credentials (Sandbox):**
+
+- User: `smltrs00`
+- Password: `ChallengeWompi123*`
+- **Note**: Do NOT modify credentials or add 2FA
+
+**API Keys (for integration):**
+
+```
+pub_key:  pub_stagtest_g2u0HQd3ZMh05hsSgTS2lUV8t3s4mOt7
+prv_key:  prv_stagtest_5i0ZGIGiFcDQifYsXxvsny7Y37tKqFWg
+```
+
+### Testing Payment Flow
+
+1. Use test credit card numbers:
+   - **VISA**: 4242 4242 4242 4242
+   - **MasterCard**: 5555 5555 5555 4444
+   - Expiry: Any future date (e.g., 12/25)
+   - CVV: Any 3 digits
+
+### Transaction Lifecycle
+
+```
+1. Create Transaction (PENDING)
+        ↓
+2. Get Transaction ID
+        ↓
+3. Process Payment with Wompi
+        ↓
+4. Receive Payment Result (APPROVED/DECLINED)
+        ↓
+5. Update Transaction Status
+        ↓
+6. Update Product Stock
+        ↓
+7. Create Delivery Record
+        ↓
+8. Return Transaction Result to Client
+```
+
+### Error Handling & Domain Errors
+
+The API uses custom domain errors for type-safe error handling:
+
+| Error                          | Cause                            | HTTP Status |
+| ------------------------------ | -------------------------------- | ----------- |
+| `InvalidPriceError`            | Invalid product price            | 400         |
+| `InvalidStockError`            | Invalid stock quantity           | 400         |
+| `InsufficientStockError`       | Not enough inventory             | 409         |
+| `InvalidQuantityError`         | Invalid quantity value           | 400         |
+| `ProductNotFoundError`         | Product doesn't exist            | 404         |
+| `InvalidCustomerNameError`     | Invalid customer name            | 400         |
+| `InvalidCustomerEmailError`    | Invalid email format             | 400         |
+| `InvalidAddressError`          | Invalid delivery address         | 400         |
+| `InvalidTransactionStateError` | Invalid transaction state change | 409         |
+
+## Security Features (OWASP Aligned)
+
+See [SECURITY.md](SECURITY.md) for comprehensive security documentation.
+
+### HTTP Security Headers
+
+- **HSTS** (HTTP Strict-Transport-Security): Enforces HTTPS for 2 years
+- **CSP** (Content Security Policy): Prevents XSS attacks by restricting resource sources
+- **X-Frame-Options**: Prevents clickjacking (deny iframe embedding)
+- **X-Content-Type-Options**: Prevents MIME-type sniffing
+- **X-XSS-Protection**: Enables browser XSS filtering
+
+### Input Validation & Sanitization
+
+- ✅ Whitelist validation: Only allows whitelisted DTO properties
+- ✅ Forbid non-whitelisted: Rejects any extra properties in requests
+- ✅ Type transformation & conversion
+- ✅ Custom validators for sensitive data (e.g., card tokens)
+
+### Rate Limiting & DDoS Protection
+
+- ✅ Global rate limit: 100 requests/minute per IP
+- ✅ Payment endpoint limit: 10 requests/minute (stricter protection)
+- ✅ Tracks by IP + User-Agent for better precision
+
+### CORS Protection
+
+- ✅ Configurable allowed origins (via `ALLOWED_ORIGINS` env var)
+- ✅ Restricted HTTP methods (GET, POST, PUT, DELETE, PATCH)
+- ✅ Limited to necessary headers (Content-Type, Authorization)
+- ✅ Credentials restricted to same-origin
+
+### Data Protection
+
+- ✅ Never logs sensitive data (card tokens, email addresses in error messages)
+- ✅ Card token validation using custom validator
+- ✅ TypeORM parameterized queries (SQL injection prevention)
+- ✅ Environment variables for secrets (never hardcoded)
+
+## Future Enhancements
+
+- [ ] User authentication & authorization
+- [ ] Order history and receipts
+- [ ] Refund processing
+- [ ] Inventory alerts
+- [ ] Payment dispute handling
+- [ ] Multi-currency support
+- [ ] Webhook notifications

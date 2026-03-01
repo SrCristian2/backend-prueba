@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpException } from '@nestjs/common';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TransactionsController } from './transactions.controller';
 import { CreateTransactionUseCase } from 'src/application/use-cases/transactions/create-transaction.use-case';
 import { ProcessPaymentUseCase } from 'src/application/use-cases/transactions/process-payment.use-case';
@@ -31,6 +32,20 @@ describe('TransactionsController', () => {
     };
 
     const module: TestingModule = await Test.createTestingModule({
+      imports: [
+        ThrottlerModule.forRoot([
+          {
+            ttl: 60000,
+            limit: 100,
+            name: 'default',
+          },
+          {
+            ttl: 60000,
+            limit: 10,
+            name: 'payment',
+          },
+        ]),
+      ],
       controllers: [TransactionsController],
       providers: [
         {
@@ -132,6 +147,7 @@ describe('TransactionsController', () => {
   describe('processPayment', () => {
     it('should process payment successfully', async () => {
       const body = {
+        transactionId: 'transaction-1',
         cardToken: 'card-token-123',
         address: '123 Main St',
         city: 'New York',
@@ -146,14 +162,12 @@ describe('TransactionsController', () => {
       const result = await controller.processPayment('transaction-1', body);
 
       expect(result.status).toBe('APPROVED');
-      expect(processPaymentUseCase.execute).toHaveBeenCalledWith({
-        transactionId: 'transaction-1',
-        ...body,
-      });
+      expect(processPaymentUseCase.execute).toHaveBeenCalledWith(body);
     });
 
     it('should return DECLINED status when payment fails', async () => {
       const body = {
+        transactionId: 'transaction-2',
         cardToken: 'card-token-456',
         address: '456 Oak St',
         city: 'Los Angeles',
@@ -172,6 +186,7 @@ describe('TransactionsController', () => {
 
     it('should throw HttpException when payment processing fails', async () => {
       const body = {
+        transactionId: 'nonexistent-transaction',
         cardToken: 'card-token-789',
         address: '789 Elm St',
         city: 'Chicago',
@@ -190,6 +205,7 @@ describe('TransactionsController', () => {
 
     it('should pass all payment details to use case', async () => {
       const body = {
+        transactionId: 'tx-123',
         cardToken: 'card-123',
         address: 'Street 1',
         city: 'City',
@@ -203,13 +219,7 @@ describe('TransactionsController', () => {
 
       await controller.processPayment('tx-123', body);
 
-      expect(processPaymentUseCase.execute).toHaveBeenCalledWith({
-        transactionId: 'tx-123',
-        cardToken: 'card-123',
-        address: 'Street 1',
-        city: 'City',
-        country: 'Country',
-      });
+      expect(processPaymentUseCase.execute).toHaveBeenCalledWith(body);
     });
   });
 });

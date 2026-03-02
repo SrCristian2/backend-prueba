@@ -18,6 +18,9 @@ import { ConfigService } from '@nestjs/config';
         database: configService.get<string>('POSTGRES_DB'),
         autoLoadEntities: true,
         synchronize: process.env.NODE_ENV === 'dev',
+        ssl: {
+          rejectUnauthorized: false,
+        },
       }),
     }),
   ],

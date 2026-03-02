@@ -34,10 +34,11 @@ export class ProcessPaymentUseCase {
   ) {}
 
   async execute(
+    transactionId: string,
     dto: ProcessPaymentDto,
   ): Promise<Result<{ status: string }, DomainError>> {
     const transaction = await this.transactionRepository.findById(
-      dto.transactionId,
+      transactionId,
     );
 
     if (!transaction) {
@@ -72,6 +73,7 @@ export class ProcessPaymentUseCase {
       amount: transaction.amount,
       cardToken: dto.cardToken,
       customerEmail: customer.email,
+      acceptanceToken: dto.acceptanceToken,
     });
 
     if (paymentResult.status === 'DECLINED') {
@@ -83,6 +85,11 @@ export class ProcessPaymentUseCase {
       await this.transactionRepository.save(transaction);
 
       return Result.ok({ status: 'DECLINED' });
+    }
+
+    if (paymentResult.status === 'PENDING') {
+      await this.transactionRepository.save(transaction);
+      return Result.ok({ status: 'PENDING' });
     }
 
     const stockResult = product.decreaseStock(1);

@@ -147,12 +147,12 @@ export class TransactionsController {
     @Param('id') id: string,
     @Body() dto: ProcessPaymentDto,
   ) {
-    const result = await this.processPaymentUseCase.execute({
-      transactionId: id,
+    const result = await this.processPaymentUseCase.execute(id, {
       cardToken: dto.cardToken,
       address: dto.address,
       city: dto.city,
       country: dto.country,
+      acceptanceToken: dto.acceptanceToken,
     });
 
     if (!result.ok) {

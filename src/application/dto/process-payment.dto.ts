@@ -4,14 +4,6 @@ import { IsValidCardToken } from 'src/domain/validators/is-valid-card-token.vali
 
 export class ProcessPaymentDto {
   @ApiProperty({
-    description: 'Transaction ID',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  @IsString({ message: 'Transaction ID must be a string' })
-  @IsNotEmpty({ message: 'Transaction ID is required' })
-  transactionId: string;
-
-  @ApiProperty({
     description: 'Credit card token from payment gateway (tokenized, never raw card data)',
     example: 'tok_visa_debit_4242',
   })
@@ -43,4 +35,12 @@ export class ProcessPaymentDto {
   @IsString({ message: 'Country must be a string' })
   @IsNotEmpty({ message: 'Country is required' })
   country: string;
+
+  @ApiProperty({
+    description: 'Wompi acceptance token for terms and conditions',
+    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+  })
+  @IsString({ message: 'Acceptance token must be a string' })
+  @IsNotEmpty({ message: 'Acceptance token is required' })
+  acceptanceToken: string;
 }

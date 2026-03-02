@@ -29,6 +29,7 @@ describe('WompiAdapter', () => {
       amount: 100,
       cardToken: 'card-token-123',
       customerEmail: 'customer@example.com',
+      acceptanceToken: 'acceptance-token-123',
     };
 
     it('should return APPROVED status when payment is successful', async () => {
@@ -50,11 +51,12 @@ describe('WompiAdapter', () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         expect.stringContaining('/transactions'),
         expect.objectContaining({
-          amount: mockInput.amount,
+          amount_in_cents: mockInput.amount * 100,
           currency: 'COP',
           customer_email: mockInput.customerEmail,
           payment_method: {
             type: 'CARD',
+            installments: 1,
             token: mockInput.cardToken,
           },
         }),
@@ -84,11 +86,29 @@ describe('WompiAdapter', () => {
       expect(result.status).toBe('DECLINED');
     });
 
-    it('should return DECLINED status when response status is not APPROVED', async () => {
+    it('should return PENDING status when payment is pending', async () => {
       mockedAxios.post.mockResolvedValue({
         data: {
           data: {
             status: 'PENDING',
+            id: 'wompi-pending-123',
+          },
+        },
+      });
+
+      const result = await adapter.charge(mockInput);
+
+      expect(result.status).toBe('PENDING');
+      if (result.status === 'PENDING') {
+        expect(result.transactionId).toBe('wompi-pending-123');
+      }
+    });
+
+    it('should return DECLINED status when response status is unknown', async () => {
+      mockedAxios.post.mockResolvedValue({
+        data: {
+          data: {
+            status: 'UNKNOWN_STATUS',
           },
         },
       });
@@ -116,7 +136,7 @@ describe('WompiAdapter', () => {
       expect(mockedAxios.post).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
-          amount: 5000,
+          amount_in_cents: 500000,
         }),
         expect.any(Object),
       );

@@ -404,6 +404,54 @@ prv_key:  prv_stagtest_5i0ZGIGiFcDQifYsXxvsny7Y37tKqFWg
 8. Return Transaction Result to Client
 ```
 
+### Auto-Approval Feature (Development & Testing)
+
+⚠️ **Why Auto-Approval?**
+
+The auto-approval feature was implemented due to **dashboard access issues** with the Wompi sandbox account. The credentials provided in the PDF were **incorrect or expired**, preventing access to:
+- The Wompi dashboard
+- Webhook configuration interface
+- Real webhook notifications testing
+
+**Solution**: Automatic transaction approval every 15 seconds for all PENDING transactions, simulating the webhook behavior without needing dashboard access.
+
+**How It Works:**
+
+1. A scheduler runs every **15 seconds**
+2. Searches for transactions with status `PENDING`
+3. Automatically approves each transaction
+4. Decrements product stock
+5. Creates delivery records
+
+**Enable in `.env`:**
+
+```env
+WOMPI_AUTO_APPROVAL_ENABLED=true
+```
+
+**Usage:**
+
+```bash
+# Create transaction
+POST /api/v1/transactions
+→ { "transactionId": "tx-123" }
+
+# Wait 15 seconds (or less) for automatic approval
+# Transaction is now APPROVED with stock decremented
+```
+
+**Manual Alternative:**
+
+If you prefer to trigger approval manually:
+
+```bash
+POST /webhooks/wompi/simulate/:transactionId
+```
+
+**Scope:**
+- ✅ Use for **development & testing**
+
+
 ### Error Handling & Domain Errors
 
 The API uses custom domain errors for type-safe error handling:

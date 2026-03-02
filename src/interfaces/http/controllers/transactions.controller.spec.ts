@@ -152,6 +152,7 @@ describe('TransactionsController', () => {
         address: '123 Main St',
         city: 'New York',
         country: 'USA',
+        acceptanceToken: 'acceptance-token-123',
       };
 
       processPaymentUseCase.execute.mockResolvedValue({
@@ -162,7 +163,13 @@ describe('TransactionsController', () => {
       const result = await controller.processPayment('transaction-1', body);
 
       expect(result.status).toBe('APPROVED');
-      expect(processPaymentUseCase.execute).toHaveBeenCalledWith(body);
+      expect(processPaymentUseCase.execute).toHaveBeenCalledWith('transaction-1', {
+        cardToken: body.cardToken,
+        address: body.address,
+        city: body.city,
+        country: body.country,
+        acceptanceToken: body.acceptanceToken,
+      });
     });
 
     it('should return DECLINED status when payment fails', async () => {
@@ -172,6 +179,7 @@ describe('TransactionsController', () => {
         address: '456 Oak St',
         city: 'Los Angeles',
         country: 'USA',
+        acceptanceToken: 'acceptance-token-456',
       };
 
       processPaymentUseCase.execute.mockResolvedValue({
@@ -191,6 +199,7 @@ describe('TransactionsController', () => {
         address: '789 Elm St',
         city: 'Chicago',
         country: 'USA',
+        acceptanceToken: 'acceptance-token-789',
       };
 
       processPaymentUseCase.execute.mockResolvedValue({
@@ -210,6 +219,7 @@ describe('TransactionsController', () => {
         address: 'Street 1',
         city: 'City',
         country: 'Country',
+        acceptanceToken: 'acceptance-token-123',
       };
 
       processPaymentUseCase.execute.mockResolvedValue({
@@ -219,7 +229,13 @@ describe('TransactionsController', () => {
 
       await controller.processPayment('tx-123', body);
 
-      expect(processPaymentUseCase.execute).toHaveBeenCalledWith(body);
+      expect(processPaymentUseCase.execute).toHaveBeenCalledWith('tx-123', {
+        cardToken: body.cardToken,
+        address: body.address,
+        city: body.city,
+        country: body.country,
+        acceptanceToken: body.acceptanceToken,
+      });
     });
   });
 });

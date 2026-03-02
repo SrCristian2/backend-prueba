@@ -5,6 +5,7 @@ import { TransactionRepository } from 'src/domain/repositories/transaction.repos
 import { Transaction } from 'src/domain/entities/transaction.entity';
 import { TransactionOrmEntity } from '../entities/transaction.orm-entity';
 import { TransactionMapper } from '../mappers/transaction.mapper';
+import { TransactionStatus } from 'src/domain/enums/transaction-status.enum';
 
 @Injectable()
 export class TransactionRepositoryOrm implements TransactionRepository {
@@ -21,6 +22,14 @@ export class TransactionRepositoryOrm implements TransactionRepository {
     if (!model) return null;
 
     return TransactionMapper.toDomain(model);
+  }
+
+  async findByStatus(status: TransactionStatus): Promise<Transaction[]> {
+    const models = await this.repository.find({
+      where: { status },
+    });
+
+    return models.map((model) => TransactionMapper.toDomain(model));
   }
 
   async save(transaction: Transaction): Promise<void> {

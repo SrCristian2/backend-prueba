@@ -80,12 +80,14 @@ describe('ProcessPaymentUseCase', () => {
 
   describe('execute', () => {
     const mockDto = {
-      transactionId: 'transaction-1',
       cardToken: 'card-token-123',
       address: '123 Main St',
       city: 'New York',
       country: 'USA',
+      acceptanceToken: 'acceptance-token-123',
     };
+
+    const transactionId = 'transaction-1';
 
     const mockTransaction = Transaction.fromPersistence({
       id: 'transaction-1',
@@ -125,7 +127,7 @@ describe('ProcessPaymentUseCase', () => {
         transactionId: 'wompi-123',
       });
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(true);
       if (result.ok) {
@@ -154,7 +156,7 @@ describe('ProcessPaymentUseCase', () => {
         status: 'DECLINED',
       });
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(true);
       if (result.ok) {
@@ -167,7 +169,7 @@ describe('ProcessPaymentUseCase', () => {
     it('should fail when transaction is not found', async () => {
       transactionRepository.findById.mockResolvedValue(null);
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
@@ -189,7 +191,7 @@ describe('ProcessPaymentUseCase', () => {
 
       transactionRepository.findById.mockResolvedValue(approvedTransaction);
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
@@ -212,7 +214,7 @@ describe('ProcessPaymentUseCase', () => {
       transactionRepository.findById.mockResolvedValue(newTransaction);
       productRepository.findById.mockResolvedValue(null);
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
@@ -246,7 +248,7 @@ describe('ProcessPaymentUseCase', () => {
       transactionRepository.findById.mockResolvedValue(newTransaction);
       productRepository.findById.mockResolvedValue(noStockProduct);
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
@@ -260,7 +262,7 @@ describe('ProcessPaymentUseCase', () => {
       productRepository.findById.mockResolvedValue(mockProduct);
       customerRepository.findById.mockResolvedValue(null);
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
@@ -299,7 +301,7 @@ describe('ProcessPaymentUseCase', () => {
         transactionId: 'wompi-123',
       });
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(true);
       expect(clonedProduct.stock).toBe(9);
@@ -322,7 +324,7 @@ describe('ProcessPaymentUseCase', () => {
       paymentGateway.charge.mockRejectedValue(new Error('Gateway error'));
 
       try {
-        await useCase.execute(mockDto);
+        await useCase.execute(transactionId, mockDto);
       } catch (error) {
         expect(error).toBeDefined();
       }
@@ -347,12 +349,13 @@ describe('ProcessPaymentUseCase', () => {
         transactionId: 'wompi-123',
       });
 
-      await useCase.execute(mockDto);
+      await useCase.execute(transactionId, mockDto);
 
       expect(paymentGateway.charge).toHaveBeenCalledWith({
         amount: newTransaction.amount,
         cardToken: mockDto.cardToken,
         customerEmail: mockCustomer.email,
+        acceptanceToken: mockDto.acceptanceToken,
       });
     });
 
@@ -378,7 +381,7 @@ describe('ProcessPaymentUseCase', () => {
         status: 'DECLINED',
       });
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
@@ -420,7 +423,7 @@ describe('ProcessPaymentUseCase', () => {
         transactionId: 'wompi-123',
       });
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
@@ -452,7 +455,7 @@ describe('ProcessPaymentUseCase', () => {
         transactionId: 'wompi-123',
       });
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
@@ -495,13 +498,72 @@ describe('ProcessPaymentUseCase', () => {
         .spyOn(Delivery, 'create')
         .mockReturnValue(Result.fail(new InvalidAddressError()));
 
-      const result = await useCase.execute(mockDto);
+      const result = await useCase.execute(transactionId, mockDto);
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
         expect(result.error).toBeInstanceOf(InvalidAddressError);
       }
       expect(deliveryRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('should return PENDING status when payment is pending', async () => {
+      const transactionId = 'transaction-123';
+      const mockTransaction = {
+        id: transactionId,
+        productId: 'product-123',
+        customerId: 'customer-123',
+        amount: 100,
+        getStatus: jest.fn(() => TransactionStatus.PENDING),
+        decline: jest.fn(),
+        approve: jest.fn(),
+      };
+
+      const mockProduct = new Product(
+        'product-123',
+        'Product 1',
+        'Description 1',
+        100,
+        10,
+        'http://example.com/1.jpg',
+        new Date(),
+        new Date(),
+      );
+
+      const mockCustomer = Customer.fromPersistence({
+        id: 'customer-123',
+        name: 'John Doe',
+        email: 'john@example.com',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      transactionRepository.findById.mockResolvedValue(mockTransaction);
+      productRepository.findById.mockResolvedValue(mockProduct);
+      customerRepository.findById.mockResolvedValue(mockCustomer);
+      paymentGateway.charge.mockResolvedValue({
+        status: 'PENDING',
+        transactionId: 'wompi-pending-123',
+      });
+
+      const mockDto = {
+        cardToken: 'card-token',
+        acceptanceToken: 'acceptance-token',
+        address: '123 Main St',
+        city: 'Bogota',
+        country: 'Colombia',
+      };
+
+      const result = await useCase.execute(transactionId, mockDto);
+
+      expect(result.ok).toBe(true);
+      if (result.ok) {
+        expect(result.value.status).toBe('PENDING');
+      }
+      expect(transactionRepository.save).toHaveBeenCalledWith(mockTransaction);
+      expect(productRepository.save).not.toHaveBeenCalled();
+      expect(deliveryRepository.save).not.toHaveBeenCalled();
+      expect(mockTransaction.approve).not.toHaveBeenCalled();
     });
   });
 });

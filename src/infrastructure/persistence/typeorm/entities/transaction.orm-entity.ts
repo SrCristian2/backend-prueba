@@ -15,8 +15,9 @@ export class TransactionOrmEntity {
   @Column()
   productId: string;
 
-  @Column('int')
+  @Column('decimal', { precision: 10, scale: 2 })
   amount: number;
+
   @Column({
     type: 'enum',
     enum: TransactionStatus,
@@ -29,9 +30,9 @@ export class TransactionOrmEntity {
   @Column({ nullable: true })
   wompiTransactionId?: string;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }

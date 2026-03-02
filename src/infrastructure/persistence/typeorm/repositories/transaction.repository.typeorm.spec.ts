@@ -161,4 +161,61 @@ describe('TransactionRepositoryOrm', () => {
       await expect(repository.save(transaction)).rejects.toThrow('Save failed');
     });
   });
+
+  describe('findByStatus', () => {
+    it('should return transactions by status', async () => {
+      const mockTransactions = [
+        {
+          id: 'transaction-1',
+          productId: 'product-1',
+          customerId: 'customer-1',
+          amount: 100,
+          status: TransactionStatus.PENDING,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          wompiTransactionId: undefined,
+        } as TransactionOrmEntity,
+        {
+          id: 'transaction-2',
+          productId: 'product-2',
+          customerId: 'customer-2',
+          amount: 200,
+          status: TransactionStatus.PENDING,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          wompiTransactionId: undefined,
+        } as TransactionOrmEntity,
+      ];
+
+      typeOrmRepository.find = jest.fn().mockResolvedValue(mockTransactions);
+
+      const result = await repository.findByStatus(TransactionStatus.PENDING);
+
+      expect(result).toHaveLength(2);
+      expect(typeOrmRepository.find).toHaveBeenCalledWith({
+        where: { status: TransactionStatus.PENDING },
+      });
+    });
+
+    it('should return empty array when no transactions found with status', async () => {
+      typeOrmRepository.find = jest.fn().mockResolvedValue([]);
+
+      const result = await repository.findByStatus(TransactionStatus.APPROVED);
+
+      expect(result).toEqual([]);
+      expect(typeOrmRepository.find).toHaveBeenCalledWith({
+        where: { status: TransactionStatus.APPROVED },
+      });
+    });
+
+    it('should handle find errors', async () => {
+      typeOrmRepository.find = jest
+        .fn()
+        .mockRejectedValue(new Error('Find failed'));
+
+      await expect(
+        repository.findByStatus(TransactionStatus.DECLINED),
+      ).rejects.toThrow('Find failed');
+    });
+  });
 });

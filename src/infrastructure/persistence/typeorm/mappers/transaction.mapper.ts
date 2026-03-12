@@ -8,6 +8,7 @@ export class TransactionMapper {
       productId: model.productId,
       amount: model.amount,
       status: model.status,
+      ivaFee: model.ivaFee,
       customerId: model.customerId,
       createdAt: model.createdAt,
       updatedAt: model.updatedAt,
@@ -21,6 +22,7 @@ export class TransactionMapper {
     model.id = entity.id;
     model.productId = entity.productId;
     model.amount = entity.amount;
+    model.ivaFee = entity.ivaFee;
     model.status = entity.getStatus();
     model.customerId = entity.customerId;
     model.createdAt = entity.createdAt;

@@ -37,9 +37,8 @@ export class ProcessPaymentUseCase {
     transactionId: string,
     dto: ProcessPaymentDto,
   ): Promise<Result<{ status: string }, DomainError>> {
-    const transaction = await this.transactionRepository.findById(
-      transactionId,
-    );
+    const transaction =
+      await this.transactionRepository.findById(transactionId);
 
     if (!transaction) {
       return Result.fail(new InvalidTransactionStateError());
@@ -71,6 +70,7 @@ export class ProcessPaymentUseCase {
 
     const paymentResult = await this.paymentGateway.charge({
       amount: transaction.amount,
+      ivaFee: transaction.ivaFee,
       cardToken: dto.cardToken,
       customerEmail: customer.email,
       acceptanceToken: dto.acceptanceToken,

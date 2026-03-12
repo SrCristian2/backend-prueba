@@ -27,6 +27,7 @@ describe('WompiAdapter', () => {
   describe('charge', () => {
     const mockInput = {
       amount: 100,
+      ivaFee: 19,
       cardToken: 'card-token-123',
       customerEmail: 'customer@example.com',
       acceptanceToken: 'acceptance-token-123',
@@ -52,6 +53,7 @@ describe('WompiAdapter', () => {
         expect.stringContaining('/transactions'),
         expect.objectContaining({
           amount_in_cents: mockInput.amount * 100,
+          taxes: [{ amount_in_cents: mockInput.ivaFee, type: 'VAT' }],
           currency: 'COP',
           customer_email: mockInput.customerEmail,
           payment_method: {

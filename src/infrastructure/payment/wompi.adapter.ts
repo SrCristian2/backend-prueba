@@ -21,6 +21,7 @@ export class WompiAdapter implements PaymentGateway {
 
   async charge(input: {
     amount: number;
+    ivaFee: number;
     cardToken: string;
     customerEmail: string;
     acceptanceToken: string;
@@ -44,7 +45,7 @@ export class WompiAdapter implements PaymentGateway {
           customer_email: input.customerEmail,
           reference,
           acceptance_token: input.acceptanceToken,
-
+          taxes: [{ type: 'VAT', amount_in_cents: input.ivaFee }],
           payment_method: {
             type: 'CARD',
             installments: 1,

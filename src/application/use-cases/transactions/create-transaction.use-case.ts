@@ -57,11 +57,12 @@ export class CreateTransactionUseCase {
 
       await this.customerRepository.save(customer);
     }
-
+    const ivaFee = (product.price * 0.19) / 100;
     const transactionResult = Transaction.create({
       id: randomUUID(),
       productId: product.id,
       customerId: customer.id,
+      ivaFee,
       amount: product.price,
       createdAt: new Date(),
     });

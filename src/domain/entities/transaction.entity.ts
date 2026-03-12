@@ -9,6 +9,7 @@ export class Transaction {
     public readonly productId: string,
     public readonly customerId: string,
     public readonly amount: number,
+    public readonly ivaFee: number,
     private status: TransactionStatus,
     public readonly createdAt: Date,
     public updatedAt: Date,
@@ -19,6 +20,7 @@ export class Transaction {
     id: string;
     productId: string;
     customerId: string;
+    ivaFee: number;
     amount: number;
     createdAt: Date;
   }): Result<Transaction, DomainError> {
@@ -32,6 +34,7 @@ export class Transaction {
         input.productId,
         input.customerId,
         input.amount,
+        input.ivaFee,
         TransactionStatus.PENDING,
         input.createdAt,
         input.createdAt,
@@ -44,6 +47,8 @@ export class Transaction {
     productId: string;
     customerId: string;
     amount: number;
+    ivaFee: number;
+
     status: TransactionStatus;
     createdAt: Date;
     updatedAt: Date;
@@ -54,6 +59,7 @@ export class Transaction {
       input.productId,
       input.customerId,
       input.amount,
+      input.ivaFee,
       input.status,
       input.createdAt,
       input.updatedAt,

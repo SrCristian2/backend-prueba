@@ -94,6 +94,7 @@ describe('ProcessPaymentUseCase', () => {
       productId: 'product-1',
       customerId: 'customer-1',
       amount: 100,
+      ivaFee: 19,
       status: TransactionStatus.PENDING,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -125,6 +126,7 @@ describe('ProcessPaymentUseCase', () => {
       paymentGateway.charge.mockResolvedValue({
         status: 'APPROVED',
         transactionId: 'wompi-123',
+        ivaFee: mockTransaction.ivaFee,
       });
 
       const result = await useCase.execute(transactionId, mockDto);
@@ -144,6 +146,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.PENDING,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -184,6 +187,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.APPROVED,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -206,6 +210,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.PENDING,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -240,6 +245,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.PENDING,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -277,6 +283,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.PENDING,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -299,6 +306,7 @@ describe('ProcessPaymentUseCase', () => {
       paymentGateway.charge.mockResolvedValue({
         status: 'APPROVED',
         transactionId: 'wompi-123',
+        ivaFee: clonedTransaction.ivaFee,
       });
 
       const result = await useCase.execute(transactionId, mockDto);
@@ -313,6 +321,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.PENDING,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -336,6 +345,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.PENDING,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -347,6 +357,7 @@ describe('ProcessPaymentUseCase', () => {
       paymentGateway.charge.mockResolvedValue({
         status: 'APPROVED',
         transactionId: 'wompi-123',
+        ivaFee: newTransaction.ivaFee,
       });
 
       await useCase.execute(transactionId, mockDto);
@@ -356,6 +367,7 @@ describe('ProcessPaymentUseCase', () => {
         cardToken: mockDto.cardToken,
         customerEmail: mockCustomer.email,
         acceptanceToken: mockDto.acceptanceToken,
+        ivaFee: newTransaction.ivaFee,
       });
     });
 
@@ -365,6 +377,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.PENDING,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -395,6 +408,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.PENDING,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -421,6 +435,7 @@ describe('ProcessPaymentUseCase', () => {
       paymentGateway.charge.mockResolvedValue({
         status: 'APPROVED',
         transactionId: 'wompi-123',
+        ivaFee: approvedTransaction.ivaFee,
       });
 
       const result = await useCase.execute(transactionId, mockDto);
@@ -438,6 +453,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.PENDING,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -453,6 +469,7 @@ describe('ProcessPaymentUseCase', () => {
       paymentGateway.charge.mockResolvedValue({
         status: 'APPROVED',
         transactionId: 'wompi-123',
+        ivaFee: approvedTransaction.ivaFee,
       });
 
       const result = await useCase.execute(transactionId, mockDto);
@@ -470,6 +487,7 @@ describe('ProcessPaymentUseCase', () => {
         productId: 'product-1',
         customerId: 'customer-1',
         amount: 100,
+        ivaFee: 19,
         status: TransactionStatus.PENDING,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -492,6 +510,7 @@ describe('ProcessPaymentUseCase', () => {
       paymentGateway.charge.mockResolvedValue({
         status: 'APPROVED',
         transactionId: 'wompi-123',
+        ivaFee: clonedTransaction.ivaFee,
       });
 
       jest
